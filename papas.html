@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Renombrar y Ordenar Fotos</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .photo-list { display: flex; flex-wrap: wrap; gap: 10px; }
+        .photo-item { position: relative; border: 1px solid #ccc; padding: 10px; background: #f9f9f9; cursor: pointer; }
+        .photo-item img { max-width: 100px; max-height: 100px; }
+        .order-number { position: absolute; top: 5px; left: 5px; background: red; color: white; padding: 2px 5px; border-radius: 50%; font-weight: bold; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Renombrar y Ordenar Fotos</h1>
+    <form id="form">
+        <label for="numero_control">Número de control:</label>
+        <input type="text" id="numero_control" required><br><br>
+
+        <label for="tipo">Elegir tipo:</label>
+        <select id="tipo" required>
+            <option value="">Selecciona</option>
+            <option value="C">Concepto</option>
+            <option value="P">Proyecto</option>
+            <option value="R">Resumen</option>
+        </select><br><br>
+
+        <label for="numero_trabajo">Número del trabajo (ej. 001):</label>
+        <input type="text" id="numero_trabajo" pattern="\d{3}" required><br><br>
+
+        <label for="nombre">Nombre:</label>
+        <input type="text" id="nombre" required><br><br>
+
+        <label for="apellido_paterno">Apellido paterno:</label>
+        <input type="text" id="apellido_paterno" required><br><br>
+
+        <label for="apellido_materno">Apellido materno:</label>
+        <input type="text" id="apellido_materno" required><br><br>
+
+        <label for="fotos">Subir fotos:</label>
+        <input type="file" id="fotos" multiple accept="image/*" required><br><br>
+
+        <button type="button" id="preview">Vista previa y ordenar</button>
+    </form>
+
+    <div id="photo-container" style="display:none;">
+        <h2>Haz click en las fotos en el orden deseado (1, 2, 3, etc.):</h2>
+        <div id="photo-list" class="photo-list"></div>
+        <button id="reset-order">Reiniciar orden</button>
+        <button id="process">Renombrar y descargar</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        let orderCounter = 1;
+
+        document.getElementById('preview').addEventListener('click', function() {
+            const files = document.getElementById('fotos').files;
+            if (files.length === 0) {
+                alert('Sube al menos una foto.');
+                return;
+            }
+            const photoList = document.getElementById('photo-list');
+            photoList.innerHTML = '';
+            orderCounter = 1;
+            Array.from(files).forEach((file, index) => {
+                const div = document.createElement('div');
+                div.className = 'photo-item';
+                div.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="Foto ${index + 1}"> <span>${file.name}</span>`;
+                div.dataset.index = index;
+                div.addEventListener('click', function() {
+                    if (!this.querySelector('.order-number')) {
+                        const orderDiv = document.createElement('div');
+                        orderDiv.className = 'order-number';
+                        orderDiv.textContent = orderCounter;
+                        this.appendChild(orderDiv);
+                        this.dataset.order = orderCounter;
+                        orderCounter++;
+                    }
+                });
+                photoList.appendChild(div);
+            });
+            document.getElementById('photo-container').style.display = 'block';
+        });
+
+        document.getElementById('reset-order').addEventListener('click', function() {
+            const items = document.querySelectorAll('.photo-item');
+            items.forEach(item => {
+                const orderDiv = item.querySelector('.order-number');
+                if (orderDiv) orderDiv.remove();
+                delete item.dataset.order;
+            });
+            orderCounter = 1;
+        });
+
+        document.getElementById('process').addEventListener('click', function() {
+            const numero_control = document.getElementById('numero_control').value;
+            const tipo = document.getElementById('tipo').value;
+            const numero_trabajo = document.getElementById('numero_trabajo').value;
+            const nombre = document.getElementById('nombre').value;
+            const apellido_materno = document.getElementById('apellido_materno').value;
+            const apellido_paterno = document.getElementById('apellido_paterno').value;
+            const files = document.getElementById('fotos').files;
+            const items = document.querySelectorAll('.photo-item');
+
+            if (!numero_control || !tipo || !numero_trabajo || !nombre || !apellido_materno || !apellido_paterno) {
+                alert('Completa todos los campos.');
+                return;
+            }
+
+            const orderedItems = Array.from(items).filter(item => item.dataset.order);
+            if (orderedItems.length !== items.length) {
+                alert('Asigna un orden a todas las fotos.');
+                return;
+            }
+
+            const results = document.getElementById('results');
+            results.innerHTML = '<h2>Nuevos nombres y descargas:</h2>';
+
+            orderedItems.sort((a, b) => parseInt(a.dataset.order) - parseInt(b.dataset.order));
+
+            orderedItems.forEach((item) => {
+                const originalIndex = item.dataset.index;
+                const file = files[originalIndex];
+                const order = parseInt(item.dataset.order).toString().padStart(2, '0');
+                const newName = `${numero_control} ${tipo}${numero_trabajo} ${order} ${apellido_paterno} ${apellido_materno} ${nombre} 5AMP.jpg`;
+                
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(file);
+                a.download = newName;
+                a.textContent = `Descargar: ${newName}`;
+                results.appendChild(a);
+                results.appendChild(document.createElement('br'));
+            });
+        });
+    </script>
+</body>
+</html>
