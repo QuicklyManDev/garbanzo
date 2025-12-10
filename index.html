@@ -6,6 +6,8 @@
     <title>Renombrar y Ordenar Fotos</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- JSZip -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -173,7 +175,7 @@
             orderCounter = 1;
         });
 
-        document.getElementById('process').addEventListener('click', function() {
+        document.getElementById('process').addEventListener('click', async function() {
             const numero_control = document.getElementById('numero_control').value;
             const tipo = document.getElementById('tipo').value;
             const numero_trabajo = document.getElementById('numero_trabajo').value;
@@ -199,19 +201,40 @@
 
             orderedItems.sort((a, b) => parseInt(a.dataset.order) - parseInt(b.dataset.order));
 
+            const zip = new JSZip();
+            const downloads = [];
+
             orderedItems.forEach((item) => {
                 const originalIndex = item.dataset.index;
                 const file = files[originalIndex];
                 const order = parseInt(item.dataset.order).toString().padStart(2, '0');
                 const newName = `${numero_control} ${tipo}${numero_trabajo} ${order} ${apellido_paterno} ${apellido_materno} ${nombre} 5AMP.jpg`;
                 
+                zip.file(newName, file);
+
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(file);
                 a.download = newName;
                 a.textContent = `Descargar: ${newName}`;
                 a.className = 'btn btn-link d-block text-center';
                 results.appendChild(a);
+                downloads.push({ name: newName, blob: file });
             });
+
+            const zipButton = document.createElement('button');
+            zipButton.className = 'btn btn-primary mt-3';
+            zipButton.textContent = 'Descargar todas como ZIP';
+            zipButton.addEventListener('click', async function() {
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const zipUrl = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = zipUrl;
+                a.download = 'fotos_renombradas.zip';
+                a.click();
+                URL.revokeObjectURL(zipUrl);
+            });
+            results.appendChild(zipButton);
+
             document.getElementById('preview').disabled = false;
         });
     </script>
