@@ -104,6 +104,10 @@
                         <input type="text" id="apellido_materno" class="form-control" required>
                     </div>
                     <div class="mb-3">
+                        <label for="grupo" class="form-label">Nombre del grupo (ej. 5AMP):</label>
+                        <input type="text" id="grupo" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
                         <label for="fotos" class="form-label">Subir fotos:</label>
                         <input type="file" id="fotos" class="form-control" multiple accept="image/*" required>
                     </div>
@@ -177,6 +181,70 @@
 
         document.getElementById('process').addEventListener('click', async function() {
             const numero_control = document.getElementById('numero_control').value;
+            const tipo = document.getElementById('tipo').value;
+            const numero_trabajo = document.getElementById('numero_trabajo').value;
+            const nombre = document.getElementById('nombre').value;
+            const apellido_materno = document.getElementById('apellido_materno').value;
+            const apellido_paterno = document.getElementById('apellido_paterno').value;
+            const grupo = document.getElementById('grupo').value;
+            const files = document.getElementById('fotos').files;
+            const items = document.querySelectorAll('.photo-item');
+
+            if (!numero_control || !tipo || !numero_trabajo || !nombre || !apellido_materno || !apellido_paterno || !grupo) {
+                alert('Completa todos los campos.');
+                return;
+            }
+
+            const orderedItems = Array.from(items).filter(item => item.dataset.order);
+            if (orderedItems.length !== items.length) {
+                alert('Asigna un orden a todas las fotos.');
+                return;
+            }
+
+            const results = document.getElementById('results');
+            results.innerHTML = '<h2 class="text-center">Nuevos nombres y descargas:</h2>';
+
+            orderedItems.sort((a, b) => parseInt(a.dataset.order) - parseInt(b.dataset.order));
+
+            const zip = new JSZip();
+            const downloads = [];
+
+            orderedItems.forEach((item) => {
+                const originalIndex = item.dataset.index;
+                const file = files[originalIndex];
+                const order = parseInt(item.dataset.order).toString().padStart(2, '0');
+                const newName = `${numero_control} ${tipo}${numero_trabajo} ${order} ${apellido_paterno} ${apellido_materno} ${nombre} ${grupo}.jpg`;
+                
+                zip.file(newName, file);
+
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(file);
+                a.download = newName;
+                a.textContent = `Descargar: ${newName}`;
+                a.className = 'btn btn-link d-block text-center';
+                results.appendChild(a);
+                downloads.push({ name: newName, blob: file });
+            });
+
+            const zipButton = document.createElement('button');
+            zipButton.className = 'btn btn-primary mt-3';
+            zipButton.textContent = 'Descargar todas como ZIP';
+            zipButton.addEventListener('click', async function() {
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const zipUrl = URL.createObjectURL(zipBlob);
+                const a = document.createElement('a');
+                a.href = zipUrl;
+                a.download = 'fotos_renombradas.zip';
+                a.click();
+                URL.revokeObjectURL(zipUrl);
+            });
+            results.appendChild(zipButton);
+
+            document.getElementById('preview').disabled = false;
+        });
+    </script>
+</body>
+</html>ontrol').value;
             const tipo = document.getElementById('tipo').value;
             const numero_trabajo = document.getElementById('numero_trabajo').value;
             const nombre = document.getElementById('nombre').value;
