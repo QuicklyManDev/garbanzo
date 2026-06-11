@@ -126,6 +126,20 @@
                 </div>
 
                 <div id="results" class="mt-4"></div>
+
+<hr class="my-5">
+
+<div class="card p-4 shadow-sm">
+    <h2 class="text-center mb-3">Generar nombre de carpeta</h2>
+
+    <div class="text-center">
+        <button type="button" id="generarNombreCarpeta" class="btn btn-warning">
+            Generar nombre
+        </button>
+    </div>
+
+    <div id="resultadoCarpeta" class="mt-4"></div>
+</div>
             </div>
         </div>
     </div>
@@ -242,6 +256,59 @@
 
             document.getElementById('preview').disabled = false;
         });
+        document.getElementById('generarNombreCarpeta').addEventListener('click', function() {
+
+    const numero_control = document.getElementById('numero_control').value.trim();
+    const nombre = document.getElementById('nombre').value.trim();
+    const apellido_paterno = document.getElementById('apellido_paterno').value.trim();
+    const apellido_materno = document.getElementById('apellido_materno').value.trim();
+    const grupo = document.getElementById('grupo').value.trim();
+
+    if (!numero_control || !nombre || !apellido_paterno || !apellido_materno || !grupo) {
+        alert('Completa todos los campos.');
+        return;
+    }
+
+    const nombreCarpeta =
+        `${numero_control} ${apellido_paterno} ${apellido_materno} ${nombre} ${grupo}`;
+
+    document.getElementById('resultadoCarpeta').innerHTML = `
+        <div class="alert alert-success">
+            <label class="form-label fw-bold">
+                Nombre de carpeta:
+            </label>
+
+            <div class="input-group">
+                <input
+                    type="text"
+                    id="nombreCarpetaGenerado"
+                    class="form-control"
+                    value="${nombreCarpeta}"
+                    readonly>
+
+                <button
+                    class="btn btn-outline-secondary"
+                    type="button"
+                    onclick="copiarNombreCarpeta()">
+                    Copiar
+                </button>
+            </div>
+        </div>
+    `;
+});
+
+function copiarNombreCarpeta() {
+
+    const campo =
+        document.getElementById('nombreCarpetaGenerado');
+
+    campo.select();
+    campo.setSelectionRange(0, 99999);
+
+    navigator.clipboard.writeText(campo.value);
+
+    alert('Nombre copiado al portapapeles.');
+}
     </script>
 </body>
 </html>
